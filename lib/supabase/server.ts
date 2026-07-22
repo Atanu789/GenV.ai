@@ -1,0 +1,23 @@
+import { cookies } from "next/headers";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { requireSupabaseEnv } from "@/lib/supabase/config";
+
+export async function createClient() {
+  const cookieStore = await cookies();
+  const { url, key } = requireSupabaseEnv();
+
+  return createServerClient(url, key, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll();
+      },
+      setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
+        try {
+          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+        } catch {
+          // Server Components cannot set cookies. Middleware and Route Handlers handle refresh writes.
+        }
+      },
+    },
+  });
+}
