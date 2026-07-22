@@ -15,14 +15,17 @@ export interface ProjectRepository {
  */
 export class InMemoryProjectRepository implements ProjectRepository {
   private projects = [...seedProjects];
+  private hydratedUsers = new Set<string>();
 
   async listByUser(userId: string) {
+    this.hydrateUser(userId);
     return this.projects
       .filter((project) => project.userId === userId)
       .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
   }
 
   async findById(projectId: string, userId: string) {
+    this.hydrateUser(userId);
     return this.projects.find((project) => project.id === projectId && project.userId === userId) ?? null;
   }
 
@@ -55,6 +58,19 @@ export class InMemoryProjectRepository implements ProjectRepository {
       updatedAt: new Date(),
     });
     return project;
+  }
+
+  private hydrateUser(userId: string) {
+    if (this.hydratedUsers.has(userId)) return;
+    this.hydratedUsers.add(userId);
+    const now = new Date();
+    const starterProjects = seedProjects.map((project) => ({
+      ...project,
+      userId,
+      createdAt: project.createdAt,
+      updatedAt: now,
+    }));
+    this.projects.unshift(...starterProjects);
   }
 }
 

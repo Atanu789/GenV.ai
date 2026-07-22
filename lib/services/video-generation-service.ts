@@ -2,6 +2,7 @@ import type { GenerationRepository } from "@/lib/repositories/generation-reposit
 import type { ProjectRepository } from "@/lib/repositories/project-repository";
 import type { GenerationJob } from "@/lib/domain/video";
 import type { VideoQueue } from "@/lib/queue/video-queue";
+import { renderLocalPromptVideo } from "@/lib/rendering/local-video-renderer";
 
 export class VideoGenerationService {
   constructor(
@@ -29,6 +30,17 @@ export class VideoGenerationService {
       updatedAt: now,
     };
     const createdJob = await this.jobs.create(job);
+    const outputUrl = await renderLocalPromptVideo(project, createdJob.id);
+    Object.assign(createdJob, {
+      stage: "COMPLETED",
+      progress: 100,
+      outputUrl,
+      updatedAt: new Date(),
+      logs: [
+        ...createdJob.logs,
+        { at: new Date(), message: "Local MP4 rendered from your prompt.", level: "success" as const },
+      ],
+    });
     await this.queue.enqueue(createdJob);
     return createdJob;
   }

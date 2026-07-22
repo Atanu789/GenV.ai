@@ -9,3 +9,4 @@ generated/
 *.tsbuildinfo
 .superdesign/tmp/
 .ci-repro-*/
+public/generated/
