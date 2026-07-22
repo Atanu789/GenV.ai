@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const projectInputSchema = z.object({
   title: z.string().trim().min(1).max(120),
-  script: z.string().max(50_000),
+  script: z.string().max(5_000),
   avatarId: z.string().min(1),
   voiceId: z.string().min(1),
   backgroundId: z.string().min(1),

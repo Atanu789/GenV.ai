@@ -1,34 +1,21 @@
 # Architecture
 
-GenV.ai separates transport, business logic, persistence, and provider integration so that a commercial API can be replaced without changing the generation use case.
+GenV.ai uses a server-only HeyGen adapter for real avatar video generation.
 
-```
-Route handler → service → repository / queue → worker → provider adapters → storage
+```text
+Studio → GenV API → HeyGen v3 → provider render → authenticated MP4 download
+                 ↘ in-memory project/job state (development)
 ```
 
 ## Current implementation
 
-- `app/api/v1/*` contains thin versioned HTTP handlers with validation and response shaping only.
-- `lib/services` owns application rules such as script validation and generation job creation.
-- `lib/repositories` exposes persistence contracts. The runnable development build uses in-memory adapters; `prisma/schema.prisma` defines the production PostgreSQL model to replace them.
-- `lib/providers` defines voice and avatar interfaces. Mock providers keep local development safe; `ElevenLabsVoiceProvider` and `HeyGenAvatarProvider` are intentional integration seams.
-- The UI runs an optimistic stage display after `/api/v1/generations` accepts a job. Production status polling should read the persisted job written by the worker.
+- Gmail SMTP magic links authenticate the user and scope every project/job lookup to that user.
+- `GET /api/v1/catalog` fetches the real HeyGen v3 avatar-look and voice catalogs; the API key stays on the server.
+- `POST /api/v1/generations` submits a `v3/videos` HeyGen job with the selected avatar, voice, color background, subtitles, and resolution.
+- `GET /api/v1/generations/:id` polls HeyGen `v3/videos/:id` and returns the real provider state.
+- `GET /api/v1/generations/:id/download` proxies the completed provider MP4 as a browser download without exposing an unauthenticated app route.
+- Development project/job repositories are in memory. They are real user-scoped state but are cleared when the Node server restarts.
 
-## Production queue flow
+## Production next step
 
-1. API validates and persists a project and `Job` record.
-2. API enqueues `video.generate` on BullMQ with a stable idempotency key.
-3. Worker claims the job and emits structured `JobLog` records.
-4. Worker synthesizes voice, requests avatar rendering, creates subtitles, runs FFmpeg composition, uploads to S3-compatible storage, and creates `GeneratedVideo`.
-5. Worker marks the job completed and sends in-app, email, and browser notifications.
-6. BullMQ retries transient jobs with exponential backoff and moves terminal failures to a dead-letter queue.
-
-## Authentication and authorization
-
-The included demo uses a fixed development user in `lib/data.ts` so it can be run without external credentials. Before deployment, replace that boundary with Clerk's server-side user/session access, scope every repository query by authenticated workspace/user, and enforce role checks at service boundaries. Never trust a user id supplied from the client.
-
-## Observability
-
-- `/api/health` is designed for load balancer health checks.
-- Add JSON structured logging with `requestId`, `userId`, `projectId`, and `jobId` at each boundary.
-- Send server/worker exceptions to an error tracker and export queue depth, job latency, provider latency, storage bytes, and credit consumption as metrics.
+Bind the existing Prisma schema to PostgreSQL (for example Supabase Postgres) and replace the in-memory repository bindings in `lib/container.ts`. Persist the HeyGen video ID and job state, then add a webhook endpoint or worker to process provider completion events. That makes generation history survive deploys and restarts.

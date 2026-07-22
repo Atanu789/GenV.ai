@@ -3,6 +3,7 @@ import type { GenerationJob } from "@/lib/domain/video";
 export interface GenerationRepository {
   create(job: GenerationJob): Promise<GenerationJob>;
   findById(jobId: string): Promise<GenerationJob | null>;
+  update(jobId: string, updates: Partial<GenerationJob>): Promise<GenerationJob | null>;
 }
 
 export class InMemoryGenerationRepository implements GenerationRepository {
@@ -15,5 +16,12 @@ export class InMemoryGenerationRepository implements GenerationRepository {
 
   async findById(jobId: string) {
     return this.jobs.get(jobId) ?? null;
+  }
+
+  async update(jobId: string, updates: Partial<GenerationJob>) {
+    const job = this.jobs.get(jobId);
+    if (!job) return null;
+    Object.assign(job, updates, { updatedAt: new Date() });
+    return job;
   }
 }

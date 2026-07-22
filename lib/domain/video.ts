@@ -9,6 +9,7 @@ export interface VoiceOption {
   name: string;
   language: string;
   style: string;
+  previewUrl?: string;
 }
 
 export interface AvatarOption {
@@ -16,13 +17,14 @@ export interface AvatarOption {
   provider: string;
   name: string;
   role: string;
-  accent: string;
+  thumbnailUrl?: string;
 }
 
 export interface BackgroundOption {
   id: string;
   name: string;
-  kind: "STUDIO" | "COLOR" | "IMAGE";
+  kind: "COLOR" | "IMAGE" | "VIDEO";
+  value?: string;
 }
 
 export interface VideoProject {
@@ -47,7 +49,11 @@ export interface GenerationJob {
   stage: GenerationStage;
   progress: number;
   logs: JobLog[];
+  provider?: "heygen";
+  providerJobId?: string;
+  providerStatus?: string;
   outputUrl?: string;
+  failureReason?: string;
   createdAt: Date;
   updatedAt: Date;
 }

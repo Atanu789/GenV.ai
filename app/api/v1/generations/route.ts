@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { container } from "@/lib/container";
 import { getAuthenticatedUser } from "@/lib/auth/user";
-import { InvalidScriptError, ProjectNotFoundError } from "@/lib/services/video-generation-service";
+import { IncompleteConfigurationError, InvalidScriptError, ProjectNotFoundError } from "@/lib/services/video-generation-service";
 import { generateVideoSchema } from "@/lib/domain/schemas";
 import { logError, logInfo } from "@/lib/observability/logger";
 import { rateLimiter, requestClientKey } from "@/lib/security/rate-limit";
+import { HeyGenProviderError } from "@/lib/providers/heygen-video-provider";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,8 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof ProjectNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
     if (error instanceof InvalidScriptError) return NextResponse.json({ error: error.message }, { status: 422 });
+    if (error instanceof IncompleteConfigurationError) return NextResponse.json({ error: error.message }, { status: 422 });
+    if (error instanceof HeyGenProviderError) return NextResponse.json({ error: error.message }, { status: error.statusCode });
     logError("generation.enqueue_failed", { projectId: parsed.data.projectId, userId: user.id });
     throw error;
   }
