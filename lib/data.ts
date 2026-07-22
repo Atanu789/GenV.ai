@@ -1,6 +1,6 @@
 import type { AvatarOption, BackgroundOption, VideoProject, VoiceOption } from "@/lib/domain/video";
 
-export const currentUser = { id: "user_demo", name: "David Sinclair", email: "david@acme.studio", workspace: "Acme Studio" };
+export const currentUser = { id: "user_demo", name: "Creator", email: "creator@genv.ai", workspace: "GenV.ai Studio" };
 
 export const avatars: AvatarOption[] = [
   { id: "avatar-elias", provider: "heygen", name: "Elias", role: "Professional", accent: "bg-blue-500" },
@@ -26,7 +26,7 @@ export const seedProjects: VideoProject[] = [
     userId: currentUser.id,
     title: "Product launch video",
     script:
-      "Hello world! Today I’m thrilled to unveil our biggest update yet. Frameflow 2.0 gives creative teams a faster, more natural way to communicate on video. We rebuilt our rendering engine from the ground up for higher fidelity and more expressive avatars.",
+      "Hello world! Today I’m thrilled to unveil our biggest update yet. GenV.ai gives creators a faster, more natural way to communicate on video. We rebuilt the generation flow for higher fidelity and more expressive avatars.",
     status: "DRAFT",
     avatarId: "avatar-elias",
     voiceId: "voice-calm-us",

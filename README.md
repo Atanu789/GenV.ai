@@ -1,6 +1,6 @@
-# Frameflow
+# GenV.ai
 
-Frameflow is a dark, production-oriented UI and service scaffold for AI talking-avatar video generation. It includes a responsive landing page, dashboard, project library, interactive generator, versioned APIs, validation, provider boundaries, a PostgreSQL schema, and deployment documentation.
+GenV.ai is a dark, production-oriented UI and service scaffold for AI talking-avatar video generation. It includes a responsive landing page, dashboard, project library, interactive generator, versioned APIs, validation, provider boundaries, a PostgreSQL schema, and deployment documentation.
 
 ## Run locally
 

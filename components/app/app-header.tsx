@@ -7,7 +7,7 @@ const labels: Record<string, string> = { "/dashboard": "Overview", "/projects": 
 
 export function AppHeader() {
   const pathname = usePathname();
-  const title = Object.entries(labels).find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? "Frameflow";
+  const title = Object.entries(labels).find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? "GenV.ai";
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b border-white/10 bg-[#09090b]/80 px-4 backdrop-blur-xl sm:px-6">
       <div className="flex items-center gap-3"><button className="rounded-lg p-2 text-zinc-400 hover:bg-white/5 hover:text-white lg:hidden" aria-label="Open navigation"><Menu size={18} /></button><span className="text-sm font-medium">{title}</span></div>

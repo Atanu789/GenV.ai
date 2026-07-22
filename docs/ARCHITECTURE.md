@@ -1,6 +1,6 @@
 # Architecture
 
-Frameflow separates transport, business logic, persistence, and provider integration so that a commercial API can be replaced without changing the generation use case.
+GenV.ai separates transport, business logic, persistence, and provider integration so that a commercial API can be replaced without changing the generation use case.
 
 ```
 Route handler → service → repository / queue → worker → provider adapters → storage

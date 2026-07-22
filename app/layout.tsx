@@ -3,7 +3,7 @@ import "@/app/globals.css";
 import { QueryProvider } from "@/components/query-provider";
 
 export const metadata: Metadata = {
-  title: { default: "Frameflow", template: "%s · Frameflow" },
+  title: { default: "GenV.ai", template: "%s - GenV.ai" },
   description: "Create polished talking-avatar videos from a script.",
 };
 

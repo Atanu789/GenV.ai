@@ -24,9 +24,9 @@ export function AppSidebar({ user }: { user: AppUser }) {
 
   return (
     <aside className="hidden h-screen w-[248px] shrink-0 flex-col border-r border-white/10 bg-[#09090b] lg:flex">
-      <Link href="/dashboard" className="flex items-center gap-3 px-6 py-6" aria-label="Frameflow home">
+      <Link href="/dashboard" className="flex items-center gap-3 px-6 py-6" aria-label="GenV.ai home">
         <span className="grid size-8 place-items-center rounded-md bg-blue-500 text-white"><Layers3 size={18} /></span>
-        <span className="text-lg font-semibold tracking-tight">Frameflow</span>
+        <span className="text-lg font-semibold tracking-tight">GenV.ai</span>
       </Link>
       <div className="px-4 pb-5">
         <button className="flex w-full items-center justify-between rounded-lg border border-white/10 bg-[#16161a] px-3 py-2 text-sm hover:border-white/20" type="button">
