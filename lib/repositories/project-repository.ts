@@ -5,6 +5,7 @@ export interface ProjectRepository {
   listByUser(userId: string): Promise<VideoProject[]>;
   findById(projectId: string, userId: string): Promise<VideoProject | null>;
   create(userId: string, input: ProjectInput): Promise<VideoProject>;
+  upsert(projectId: string, userId: string, input: ProjectInput): Promise<VideoProject>;
   update(projectId: string, userId: string, input: Partial<ProjectInput>): Promise<VideoProject | null>;
 }
 
@@ -13,7 +14,7 @@ export interface ProjectRepository {
  * when DATABASE_URL is configured; controller/service contracts remain unchanged.
  */
 export class InMemoryProjectRepository implements ProjectRepository {
-  private projects: VideoProject[] = [];
+  private projects = getProjectStore();
 
   async listByUser(userId: string) {
     return this.projects
@@ -26,9 +27,19 @@ export class InMemoryProjectRepository implements ProjectRepository {
   }
 
   async create(userId: string, input: ProjectInput) {
+    return this.insert(crypto.randomUUID(), userId, input);
+  }
+
+  async upsert(projectId: string, userId: string, input: ProjectInput) {
+    const existing = await this.update(projectId, userId, input);
+    if (existing) return existing;
+    return this.insert(projectId, userId, input);
+  }
+
+  private insert(projectId: string, userId: string, input: ProjectInput) {
     const now = new Date();
     const project: VideoProject = {
-      id: crypto.randomUUID(),
+      id: projectId,
       userId,
       title: input.title,
       script: input.script,
@@ -60,4 +71,10 @@ export class InMemoryProjectRepository implements ProjectRepository {
 function estimateDuration(script: string) {
   const wordCount = script.trim() ? script.trim().split(/\s+/).length : 0;
   return Math.max(1, Math.round((wordCount / 150) * 60));
+}
+
+function getProjectStore() {
+  const globalStore = globalThis as typeof globalThis & { __genvProjects?: VideoProject[] };
+  globalStore.__genvProjects ??= [];
+  return globalStore.__genvProjects;
 }

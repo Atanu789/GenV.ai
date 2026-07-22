@@ -7,7 +7,7 @@ export interface GenerationRepository {
 }
 
 export class InMemoryGenerationRepository implements GenerationRepository {
-  private jobs = new Map<string, GenerationJob>();
+  private jobs = getGenerationStore();
 
   async create(job: GenerationJob) {
     this.jobs.set(job.id, job);
@@ -24,4 +24,10 @@ export class InMemoryGenerationRepository implements GenerationRepository {
     Object.assign(job, updates, { updatedAt: new Date() });
     return job;
   }
+}
+
+function getGenerationStore() {
+  const globalStore = globalThis as typeof globalThis & { __genvGenerationJobs?: Map<string, GenerationJob> };
+  globalStore.__genvGenerationJobs ??= new Map<string, GenerationJob>();
+  return globalStore.__genvGenerationJobs;
 }
