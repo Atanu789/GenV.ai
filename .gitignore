@@ -8,3 +8,4 @@ coverage/
 generated/
 *.tsbuildinfo
 .superdesign/tmp/
+.ci-repro-*/
